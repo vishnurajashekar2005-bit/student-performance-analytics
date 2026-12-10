@@ -16,10 +16,10 @@ else:
 df_clean = df.copy()
 for col in df_clean.columns:
     if df_clean[col].isnull().sum() > 0:
-        if df_clean[col].dtype == "object":
-            df_clean[col] = df_clean[col].fillna(df_clean[col].mode()[0])
-        else:
+        if pd.api.types.is_numeric_dtype(df_clean[col]):
             df_clean[col] = df_clean[col].fillna(df_clean[col].median())
+        else:
+            df_clean[col] = df_clean[col].fillna(df_clean[col].mode()[0])
 
 df_clean["Study_Efficiency"] = (df_clean["Exam_Score"] / df_clean["Hours_Studied"].replace(0, np.nan)).fillna(0).round(2)
 
@@ -74,10 +74,10 @@ elif menu == "2. Data Exploration and Visualization":
     c3.metric("Average Study Hours", round(float(df_clean["Hours_Studied"].mean()), 2))
 
     st.sidebar.subheader("Filters")
-    g_list = df_clean["Gender"].unique()
-    p_list = df_clean["Parental_Involvement"].unique()
-    r_list = df_clean["Access_to_Resources"].unique()
-    m_list = df_clean["Motivation_Level"].unique()
+    g_list = list(df_clean["Gender"].unique())
+    p_list = list(df_clean["Parental_Involvement"].unique())
+    r_list = list(df_clean["Access_to_Resources"].unique())
+    m_list = list(df_clean["Motivation_Level"].unique())
 
     sel_gender = st.sidebar.multiselect("Gender", g_list, default=g_list)
     sel_parent = st.sidebar.multiselect("Parental Involvement", p_list, default=p_list)
